@@ -67,6 +67,27 @@ LAB1     DEX
 
 Notice if you want to find all label *definitions*, you can simply look for `label_def`.  Counting columns is irrelevant.
 
+## Merlin Special Variables
+
+The `var_label` node type is further broken down if the variable is one of the nine special macro variables `]0` through `]8`.  In particular,
+
+```S
+]regular
+]0
+]1
+]9
+```
+```scheme
+(var_label)
+(var_label (var_cnt))
+(var_label (var_mac))
+(var_label)
+```
+
+Any of these variables may be, and usually are, wrapped in `label_def` or `label_ref`. However, there are several pseudo-operations that make use of `var_mac` without wrapping it in any label node at all.
+
+Downstream has to prohibit the use of special variables outside a macro's label references.  The parser will, however, respect special variable precedence, for example, a `dstring` written as `]12345]` will not be accepted in a context where special variables are allowed.
+
 ## Instructions
 
 Any line containing a processor instruction is wrapped in the `operation` node.  The instruction itself is the first or second child of `operation`, depending on whether there is a label or not.  In the usual case, the instruction is a childless node like
@@ -236,10 +257,12 @@ The children of `arg_*` can be [expressions](#expression-nodes), or any of the f
 * `dstring`
 * `hex_data`
 * `literal`
+* `arg_literal`
 * `if_char`
 * `if_mx`
 * `ptr_check`
 * `num_str_prefix`
+* `var_mac`
 
 The manner in which these appear depends on the specific pseudo-instruction.  You may find it useful to experiment with entering lines of code into [a2kit](https://github.com/dfgordon/a2kit), which will return the syntax tree for the entered code.
 
